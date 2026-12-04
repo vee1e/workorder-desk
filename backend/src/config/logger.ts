@@ -31,6 +31,9 @@ export const logger = pino({
 
 export const httpLogger = pinoHttp({
   logger,
+  autoLogging: {
+    ignore: (req) => req.url === '/health' || req.url === '/ready',
+  },
   genReqId: (req) => (req as { id?: string }).id ?? randomUUID(),
   redact: {
     paths: ['req.headers.cookie', 'req.headers.authorization'],

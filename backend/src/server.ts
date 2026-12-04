@@ -4,7 +4,7 @@ import { logger } from './config/logger.js';
 import { app } from './app.js';
 
 async function main(): Promise<void> {
-  await mongoose.connect(env.MONGODB_URI);
+  await mongoose.connect(env.MONGODB_URI, { maxPoolSize: 10, minPoolSize: 1 });
   logger.info({ uri: redact(env.MONGODB_URI) }, 'connected to mongodb');
 
   const server = app.listen(env.PORT, () => {
