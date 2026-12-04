@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@workorders/shared';
+import { ERROR_HTTP_STATUS, type ErrorCode } from '@workorders/shared';
 
 export interface FieldError {
   field: string;
@@ -13,6 +13,10 @@ export class HttpError extends Error {
     public readonly details?: FieldError[],
   ) {
     super(message);
+    const expected = ERROR_HTTP_STATUS[code];
+    if (expected !== status) {
+      throw new Error(`HttpError ${code} must use HTTP ${expected}, got ${status}`);
+    }
     this.name = 'HttpError';
   }
 }

@@ -112,7 +112,8 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 - `AI_ENABLED=true` but the app won't boot: check `AI_BASE_URL` (https, public
   host) and that `AI_API_KEY` is set.
-- Copilot is unresponsive: confirm the worker is running and `AI_ENABLED=true`,
-  then check the backend logs for `AI_UNAVAILABLE` (provider unreachable).
+- Copilot is unresponsive: confirm `AI_ENABLED=true` on the API process, then
+  check the backend logs for `AI_UNAVAILABLE` (provider unreachable). The worker
+  is only for triage. It does not serve the Copilot.
 - Approvals vanish: they expire after `AI_APPROVAL_TTL_MS` (default 10 minutes);
   re-ask the Copilot to re-stage the change.

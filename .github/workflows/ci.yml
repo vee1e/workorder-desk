@@ -1,6 +1,4 @@
-# Continuous integration — SPEC §12
-# Node 20. Steps: lint → typecheck → test + coverage → build → docker build.
-# Runs on every PR and on pushes to main.
+# Node 20. Steps: lint, typecheck, test + coverage, build, docker build.
 
 name: CI
 
@@ -47,8 +45,7 @@ jobs:
         ports:
           - "27017:27017"
     env:
-      # Backend integration tests run against the GitHub-hosted Mongo service
-      # (SPEC §11); falls back to mongodb-memory-server when unset.
+      # Integration tests use this Mongo. If MONGODB_URI is unset, tests use mongodb-memory-server.
       MONGODB_URI: mongodb://127.0.0.1:27017/workorders
     steps:
       - uses: actions/checkout@v4
