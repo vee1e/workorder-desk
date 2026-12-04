@@ -64,6 +64,29 @@ export type ErrorCode =
   | 'AI_MESSAGE_DUPLICATE'
   | 'AI_INJECTION_BLOCKED';
 
+/** HTTP status for each ErrorCode. HttpError refuses a mismatched status. */
+export const ERROR_HTTP_STATUS = {
+  VALIDATION_ERROR: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT_VERSION: 409,
+  RATE_LIMITED: 429,
+  ACCOUNT_LOCKED: 401,
+  AUTH_GENERIC: 401,
+  EMAIL_TAKEN: 409,
+  REFRESH_REUSE: 401,
+  INTERNAL: 500,
+  AI_UNAVAILABLE: 503,
+  AI_BUDGET_EXCEEDED: 429,
+  AI_APPROVAL_PENDING: 409,
+  AI_APPROVAL_RESOLVED: 409,
+  AI_APPROVAL_STALE: 409,
+  AI_APPROVAL_EXPIRED: 409,
+  AI_MESSAGE_DUPLICATE: 409,
+  AI_INJECTION_BLOCKED: 400,
+} as const satisfies Record<ErrorCode, number>;
+
 export interface ApiErrorBody {
   code: ErrorCode;
   message: string;

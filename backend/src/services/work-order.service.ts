@@ -21,6 +21,7 @@ export const workOrderService = {
     actor: Actor,
     input: { title: string; description?: string | null; priority: 'low' | 'medium' | 'high'; status: 'pending' | 'in_progress' | 'done' },
   ): Promise<WorkOrderPublic> {
+    rejectSystem(actor);
     assertWritable(actor);
     const wo = await workOrderRepo.create({ ownerId: actor.id, ...input });
     const populated = await workOrderRepo.findById(wo._id.toString());
@@ -29,6 +30,7 @@ export const workOrderService = {
   },
 
   async list(actor: Actor, query: WorkOrderListQuery): Promise<WorkOrderListResult> {
+    rejectSystem(actor);
     const { items, nextCursor } = await workOrderRepo.listByOwner({ ...query, ownerId: actor.id });
     return { items: items.map((wo) => toWorkOrderPublicWithOwner(wo)), nextCursor };
   },
@@ -122,6 +124,10 @@ export const workOrderService = {
     return toWorkOrderPublicWithOwner(updated);
   },
 };
+
+function rejectSystem(actor: Actor): void {
+  if (isSystemActor(actor)) throw forbidden('System actors cannot use this endpoint');
+}
 
 function assertWritable(actor: Actor): void {
   if (actor.role === 'viewer') throw forbidden('Viewer accounts are read-only');

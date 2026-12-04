@@ -128,8 +128,7 @@ export const offsetQuerySchema = z.object({
 
 // ── Agentic AI ─────────────────────────────────────────────────────────────
 
-// LLM-facing tool arg schemas. `version` and `owner` are intentionally absent:
-// the runtime injects them (see agent spec §4.3).
+// LLM-facing tool arg schemas. version and owner are not here. The runtime injects them.
 
 export const aiListWorkOrdersSchema = z
   .object({
@@ -180,7 +179,7 @@ export const sendCopilotMessageSchema = z
   })
   .strict();
 
-// ── SSE event payloads (agent spec §4.8) ──────────────────────────────────
+// ── SSE event payloads ────────────────────────────────────────────────────
 
 export const sseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('token'), content: z.string() }),

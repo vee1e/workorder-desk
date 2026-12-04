@@ -43,9 +43,9 @@ A work order is a job to do in the field. Each work order has a title, a descrip
 
 AI is opt-in and off by default: without `AI_ENABLED=true` (plus `AI_BASE_URL` and `AI_API_KEY`) the AI surfaces below are inert and the app behaves exactly as before.
 
-- **Copilot** (M1): an assistant embedded in the SPA (open with `Cmd+K`). It answers questions about your own work orders and drafts or updates them on your behalf. Writes are staged: the app shows a server-rendered before/after diff and nothing changes until you approve (human-in-the-loop). Approvals expire after `AI_APPROVAL_TTL_MS`. Streams over SSE; all tool calls are validated server-side against a per-role allowlist.
-- **Autonomous triage agent** (M2): a background worker watches newly created work orders and produces a summary + priority suggestion. In `suggest` mode it writes a `TriageSuggestion` (flagged items appear in the dispatcher's attention list); in `auto-apply` mode it can apply the suggested priority directly. It runs under a bounded policy (step caps, per-agent/global spend ledgers, working hours, kill switch).
-- **Admin**: `/app/admin/agents` exposes the triage policy, run history, and a kill switch; everything is audited. Runs and costs are recorded (`AgentRun`, `AgentToolCall`, `AgentSpend`); `AI_API_KEY` never leaves the backend.
+- **Copilot**: an assistant in the app (open with `Cmd+K`). It answers questions about your own work orders and can draft or update them. A write waits for your approval. Approvals expire after `AI_APPROVAL_TTL_MS`.
+- **Triage worker**: a separate process. It watches new work orders and writes a summary and a priority suggestion. In `auto-apply` mode it can set the suggested priority. Start it with `npm run worker`, or use Docker Compose, which starts it for you.
+- **Admin**: `/app/admin/agents` shows the triage policy, run history, and a kill switch.
 
 ## Run with Docker
 
@@ -88,7 +88,7 @@ CI runs these checks on every push. CI also runs coverage gates. `npm run worker
 - The demo accounts are public and shown on the login page. Change the admin password before you use the app in public.
 - Password reset emails use Resend. Set `RESEND_API_KEY` and verify a sender domain before real users sign up.
 - Work-order search uses a case-insensitive regex. It is correct but does a full scan. It is fine at starter scale.
-- The triage worker must be deployed alongside the API (both compose files ship a `worker` service). Run exactly one API instance: approvals are held in the in-process approval registry, so scaling the API horizontally would split pending approvals across processes.
+- The triage worker is a separate process. Both compose files start a `worker` service next to the API.
 
 ## Project structure
 
@@ -99,8 +99,7 @@ CI runs these checks on every push. CI also runs coverage gates. `npm run worker
 - `frontend/src/features/copilot`: the Copilot UI (dockable panel, SSE stream hook, approval modal).
 - `frontend/src/features/admin`: the admin agent settings and run-history pages.
 - `packages/shared`: the shared zod schemas and TypeScript types.
-- `SPEC.md`: the technical specification.
-- `AGENTIC-AI-SPEC.md`: the agentic AI conversion specification (copilot + autonomous triage).
+- `SPEC.md`: pointer to the executable contract (types, lints, `backend/tests/architecture.contract.test.ts`). Not a second spec.
 
 ## Environment variables
 

@@ -5,7 +5,7 @@
 #
 # Runs Mongo 7, the Express API (tsx watch hot reload), and the Vite dev
 # server (HMR) with bind-mounts so source edits hot-apply. nginx is NOT used
-# in dev: Vite proxies /api, /health, /ready to the api service (SPEC §4).
+# In dev, Vite proxies /api, /health, and /ready to the api service.
 #
 # IMPORTANT (dev proxy): the Vite dev proxy target inside this compose network
 # must be http://api:4000 (the api service name). `frontend/vite.config.ts`
@@ -82,7 +82,7 @@ services:
     init: true
     working_dir: /app/backend
     # Rebuild packages/shared dist/ on change, then run tsx watch on the
-    # autonomous triage worker (separate process from the API, SPEC §7).
+    # Triage worker. Separate process from the API.
     command: >
       sh -c "npx tsc -p ../packages/shared/tsconfig.json --watch --preserveWatchOutput &
              exec npx tsx watch src/worker.ts"
@@ -131,7 +131,7 @@ services:
       NODE_ENV: development
       VITE_APP_URL: http://localhost:5173
       VITE_PROXY_TARGET: http://api:4000
-      # Unset / empty => Vite dev proxy handles /api (SPEC §10).
+      # Empty means the Vite dev proxy handles /api.
     volumes:
       - ./frontend/src:/app/frontend/src
       - ./packages/shared/src:/app/packages/shared/src
