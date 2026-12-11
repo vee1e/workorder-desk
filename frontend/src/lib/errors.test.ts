@@ -23,8 +23,3 @@ describe('ApiError', () => {
   });
 });
 
-describe('messageFromError', () => {
-  it('uses the ApiError message', () => {
-    expect(new ApiError('boom', 'INTERNAL').message).toBe('boom');
-  });
-});

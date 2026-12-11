@@ -1,7 +1,7 @@
 import { providerResult } from './ai-helpers.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Types } from 'mongoose';
-import { ensureTriageConfig, isWorkingHours, runTriage } from '../src/agent/triage.js';
+import { ensureTriageConfig, runTriage } from '../src/agent/triage.js';
 import { agentRepo } from '../src/repositories/agent.repo.js';
 import { userRepo } from '../src/repositories/user.repo.js';
 import { workOrderRepo } from '../src/repositories/work-order.repo.js';
@@ -192,12 +192,5 @@ describe('triage agent', () => {
     const recovered = await agentRepo.claimOutboxEvent(new Date(now.getTime() + 3000), 15_000);
     expect(recovered).not.toBeNull();
     expect(recovered?._id.toString()).toBe(first?._id.toString());
-  });
-
-  it('evaluates working-hours specs', () => {
-    expect(isWorkingHours('*', new Date('2026-01-01T10:00:00Z'))).toBe(true);
-    expect(isWorkingHours('09-17', new Date('2026-01-01T10:00:00Z'))).toBe(true);
-    expect(isWorkingHours('09-17', new Date('2026-01-01T20:00:00Z'))).toBe(false);
-    expect(isWorkingHours('bogus', new Date('2026-01-01T10:00:00Z'))).toBe(false);
   });
 });

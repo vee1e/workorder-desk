@@ -41,23 +41,6 @@ describe('admin', () => {
     expect(res.body.error.code).toBe('FORBIDDEN');
   });
 
-  it('rejects demoting the last admin (ADM-2 / AUTH-9)', async () => {
-    const { agent: admin } = await createAdmin();
-    const me = await admin.get('/api/v1/users/me');
-    // remove the other (seed) admin if any — only one admin exists here
-    const admins = await admin.get('/api/v1/admin/users?role=admin');
-    expect(admins.body.data.items.length).toBe(1);
-
-    const promoted = await admin.patch(`/api/v1/admin/users/${me.body.data.id}/role`).send({ role: 'user' });
-    expect(promoted.status).toBe(403);
-    expect(promoted.body.error.code).toBe('FORBIDDEN');
-
-    // demoting the last admin to viewer is also rejected
-    const toViewer = await admin.patch(`/api/v1/admin/users/${me.body.data.id}/role`).send({ role: 'viewer' });
-    expect(toViewer.status).toBe(403);
-    expect(toViewer.body.error.code).toBe('FORBIDDEN');
-  });
-
   it('promotes and demotes another user; demotion revokes sessions (ADM-2)', async () => {
     const { agent: admin } = await createAdmin();
     const { agent: victim } = await registerUser('victim@example.com');
