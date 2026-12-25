@@ -68,7 +68,7 @@ The backend runs on port 4000. The frontend runs on port 5173.
 
 The seed command creates an admin user and a user. The demo command adds technicians and work orders. The demo data makes the app look lived in.
 
-To try the Copilot after `npm run seed:demo`, the triage worker is a separate process: run `npm run worker` in a second terminal (or `docker compose up`, which runs it as a container). The worker needs no extra setup — it reads the same `.env` as the backend.
+To try the Copilot after `npm run seed:demo`, the triage worker is a separate process: run `npm run worker` in a second terminal (or `docker compose up`, which runs it as a container). The worker needs no extra setup and reads the same `.env` as the backend.
 
 ## Checks
 
@@ -94,7 +94,7 @@ CI runs these checks on every push. CI also runs coverage gates. `npm run worker
 
 - `backend`: the Express API. It uses a layered architecture.
 - `backend/src/agent`: the agentic AI runtime (runtime loop, tool registry, OpenAI-compatible provider, injection policy).
-- `backend/src/worker.ts`: the autonomous triage worker — a separate process (outbox poller + policy enforcement).
+- `backend/src/worker.ts`: the autonomous triage worker, run as a separate process (outbox poller and policy enforcement).
 - `frontend`: the React application.
 - `frontend/src/features/copilot`: the Copilot UI (dockable panel, SSE stream hook, approval modal).
 - `frontend/src/features/admin`: the admin agent settings and run-history pages.
