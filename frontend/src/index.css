@@ -2,62 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    @apply bg-ink-950 text-ice antialiased;
-  }
-  body {
-    @apply bg-ink-950 text-ice;
-  }
-  ::selection {
-    @apply bg-hi-400 text-ink-950;
-  }
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-hi-400;
-  }
+body {
+  background: #0f1115;
+  color: #f3f4f6;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
 }
 
-@layer components {
-  .hazard-bar {
-    background-image: repeating-linear-gradient(
-      45deg,
-      #ff5c33 0 8px,
-      #121317 8px 16px
-    );
-  }
-  .hazard-chip {
-    @apply inline-block h-2 w-2 rounded-[2px];
-    background-image: repeating-linear-gradient(45deg, #ff5c33 0 3px, #121317 3px 6px);
-  }
-  .ticket-rule {
-    background-image: repeating-linear-gradient(
-      90deg,
-      #333947 0 6px,
-      transparent 6px 12px
-    );
-  }
+.input {
+  @apply w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-amber-400 focus:outline-none;
 }
-
-/* Scrollbars, tuned for the dark console */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #2c313d transparent;
+.btn {
+  @apply inline-flex items-center justify-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-300 disabled:opacity-50 transition;
 }
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-50 transition;
 }
-*::-webkit-scrollbar-thumb {
-  background: #2c313d;
-  border-radius: 8px;
+.btn-danger {
+  @apply inline-flex items-center justify-center rounded-lg border border-red-800 bg-red-950/60 px-3 py-1.5 text-sm font-medium text-red-300 hover:bg-red-900/60 disabled:opacity-50 transition;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+.card {
+  @apply rounded-xl border border-zinc-800 bg-zinc-900/70 p-5;
 }

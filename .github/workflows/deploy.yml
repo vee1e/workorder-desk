@@ -40,6 +40,6 @@ jobs:
           port: 7576
           script: |
             cd /srv/personal-apps
-            docker compose pull workorders-api workorders-worker
-            docker compose up -d --no-deps workorders-api workorders-worker
+            docker compose pull workorders-api
+            docker compose up -d --no-deps workorders-api
             docker image prune -f
