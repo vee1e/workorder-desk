@@ -116,19 +116,60 @@ export function AdminUsersPage() {
   );
 }
 
+interface TriageRunResult {
+  outcome: string;
+  runId: string;
+  workOrderId: string;
+  workOrderTitle: string;
+  suggestion: { summary: string; suggestedPriority: string; flagForDispatcher: boolean };
+}
+
 export function AdminAgentsPage() {
+  const qc = useQueryClient();
   const cfg = useQuery({ queryKey: ['agent-cfg'], queryFn: () => api.get<AgentConfig>('/admin/agents/triage') });
   const runs = useQuery({ queryKey: ['agent-runs'], queryFn: () => api.get<OffsetPage<AgentRun>>('/admin/agents/runs?limit=20') });
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<TriageRunResult | null>(null);
+  const [err, setErr] = useState('');
+
+  const runTriage = async () => {
+    setRunning(true); setErr('');
+    try {
+      const res = await api.post<TriageRunResult>('/admin/agents/triage/run', {});
+      setResult(res);
+      qc.invalidateQueries({ queryKey: ['agent-runs'] });
+    } catch (ex) {
+      setErr(errMsg(ex));
+    } finally {
+      setRunning(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold text-white">Triage Agent</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-bold text-white">Triage Agent</h1>
+        <button data-testid="run-triage-btn" className="btn" onClick={runTriage} disabled={running}>
+          {running ? 'Running Triage…' : 'Run Triage Now'}
+        </button>
+      </div>
+      {err && <div className="rounded bg-red-950/70 p-2 text-xs text-red-300">{err}</div>}
       {cfg.data && (
         <div className="card grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div><div className="text-xs text-zinc-400">Status</div><div className="font-semibold">{cfg.data.enabled ? 'Enabled' : 'Unwired / Off'}</div></div>
+          <div><div className="text-xs text-zinc-400">Status</div><div className={`font-semibold ${cfg.data.enabled ? 'text-emerald-400' : 'text-zinc-400'}`}>{cfg.data.enabled ? 'Enabled' : 'Unwired / Off'}</div></div>
           <div><div className="text-xs text-zinc-400">Mode</div><div className="font-semibold">{cfg.data.mode}</div></div>
           <div><div className="text-xs text-zinc-400">Daily Cap</div><div className="font-semibold">{cfg.data.dailyActionCap}</div></div>
           <div><div className="text-xs text-zinc-400">Flag Threshold</div><div className="font-semibold capitalize">{cfg.data.flagThreshold}</div></div>
+        </div>
+      )}
+      {result && (
+        <div data-testid="triage-result" className="card space-y-2 border-amber-400/40 bg-amber-950/20">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-amber-300">Latest Triage Suggestion</span>
+            <span className="font-mono text-zinc-400">Priority: <strong className="uppercase text-white">{result.suggestion.suggestedPriority}</strong> · Dispatcher flag: <strong className={result.suggestion.flagForDispatcher ? 'text-red-400' : 'text-emerald-400'}>{result.suggestion.flagForDispatcher ? 'YES' : 'NO'}</strong></span>
+          </div>
+          <div className="text-sm font-medium text-white">{result.workOrderTitle}</div>
+          <p className="text-xs text-zinc-300">{result.suggestion.summary}</p>
         </div>
       )}
       <div className="card space-y-2">

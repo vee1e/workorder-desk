@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UserPublic } from '@workorders/shared';
@@ -5,6 +6,7 @@ import { api } from './api';
 import { AuthPage, ForgotResetPage, LandingPage } from './pages/AuthAndLanding';
 import { WorkOrderDetailPage, WorkOrderListPage, WorkOrderNewPage } from './pages/WorkOrders';
 import { AdminAgentsPage, AdminUsersPage, AdminWorkOrdersPage, ProfilePage } from './pages/AdminAndProfile';
+import { CopilotDrawer } from './pages/Copilot';
 
 export function useMe() {
   return useQuery({ queryKey: ['me'], queryFn: () => api.get<UserPublic>('/users/me') });
@@ -15,6 +17,7 @@ function Layout() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const loc = useLocation();
+  const [copilotOpen, setCopilotOpen] = useState(false);
   if (isLoading) return <div className="p-10 text-center text-zinc-400">Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
 
@@ -41,13 +44,22 @@ function Layout() {
             {user.role === 'admin' && <Link to="/app/admin/agents" className={linkCls('/app/admin/agents')}>Agents</Link>}
             <Link to="/app/profile" className={linkCls('/app/profile')}>Profile</Link>
           </div>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2 text-xs">
+            <button
+              type="button"
+              data-testid="copilot-toggle"
+              onClick={() => setCopilotOpen((o) => !o)}
+              className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 transition"
+            >
+              AI Copilot
+            </button>
             <span className="hidden text-zinc-400 sm:inline">{user.name} · <span className="uppercase text-amber-300">{user.role}</span></span>
             <button onClick={logout} className="btn-ghost text-xs">Sign out</button>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6"><Outlet /></main>
+      <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} />
     </div>
   );
 }
