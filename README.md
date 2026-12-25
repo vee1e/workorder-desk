@@ -6,7 +6,13 @@
 
 </div>
 
-A web application for field service teams. A technician logs a job, tracks it, and closes it. A dispatcher sees every job on the team. The application is built with MongoDB, Express, React, and Node.js.
+A web application for field service teams. A technician logs a job, tracks it, and closes it. A dispatcher sees every job on the team. Built with a Go HTTP API, MongoDB, React, and an opt-in OpenAI-compatible AI Copilot & Triage Agent.
+
+## Demo
+
+![Work Order Desk live AI Copilot, Approval & Triage Demo](docs/demo.gif)
+
+> Full resolution recording: [docs/demo.mp4](docs/demo.mp4) (`1920×1200`, 30 fps H.264) — live sign-in, work order creation, AI Copilot SSE tool calling with human-in-the-loop approval, and autonomous Triage suggestion.
 
 A work order is a job to do in the field. Each work order has a title, a description, a status, and a priority. The status is `pending`, `in_progress`, or `done`. The priority is `low`, `medium`, or `high`.
 
@@ -28,24 +34,21 @@ A work order is a job to do in the field. Each work order has a title, a descrip
 
 | Layer | Technology |
 |---|---|
-| Runtime | Node.js 20 LTS |
-| Language | TypeScript 5.x |
-| API | Express 4.x |
-| Database | MongoDB 7.x with Mongoose 8.x |
-| Frontend | React 18 with Vite 5 and Tailwind CSS 3 |
+| Backend API | Go (`net/http`), `mongo-driver`, bcrypt, HMAC-signed httpOnly cookies |
+| Database | MongoDB 7.x |
+| Frontend | React 18 with TypeScript 5, Vite 5, Tailwind CSS 3 |
 | Server state | TanStack Query 5 |
-| Validation | zod 3 |
-| Tests | Vitest, Supertest, Testing Library |
-| Containers | Docker and Compose |
-| Tooling | ESLint 9, Prettier 3, npm workspaces |
+| Shared types | `@workorders/shared` (`packages/shared`) |
+| AI runtime | OpenAI-compatible SSE streaming + tool calling with human approval |
+| Tests | Go `testing`, Vitest |
+| Containers | Distroless Go container + Docker Compose |
 
 ## AI features
 
-AI is opt-in and off by default: without `AI_ENABLED=true` (plus `AI_BASE_URL` and `AI_API_KEY`) the AI surfaces below are inert and the app behaves exactly as before.
+AI is opt-in and off by default: without `AI_ENABLED=true` (plus `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`) the AI endpoints return `503 AI_UNAVAILABLE` and the app behaves as a pure work-order desk.
 
-- **Copilot**: an assistant in the app (open with `Cmd+K`). It answers questions about your own work orders and can draft or update them. A write waits for your approval. Approvals expire after `AI_APPROVAL_TTL_MS`.
-- **Triage worker**: a separate process. It watches new work orders and writes a summary and a priority suggestion. In `auto-apply` mode it can set the suggested priority. Start it with `npm run worker`, or use Docker Compose, which starts it for you.
-- **Admin**: `/app/admin/agents` shows the triage policy, run history, and a kill switch.
+- **AI Copilot**: slide-over assistant in the header (**AI Copilot**). Streams responses over SSE, auto-runs read-only queries (`list_work_orders`), and pauses every write (`create_work_order`, `update_work_order`, `delete_work_order`) for explicit **Approve / Reject** confirmation before mutating MongoDB.
+- **Triage Agent**: `/app/admin/agents` shows the triage policy, run history with token counts, and a live **Run Triage Now** trigger (`POST /api/v1/admin/agents/triage/run`) that summarizes urgent work orders, recommends priority, and flags critical issues for dispatchers.
 
 ## Run with Docker
 
